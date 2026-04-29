@@ -1,0 +1,123 @@
+// exploration.nvgt
+// Handles world locations and player movement between them.
+//
+// HOW IT WORKS:
+// - The world is a set of named locations
+// - Each location has a description and connections (north/south/east/west)
+// - Player moves with arrow keys: up = go north, down = go south, left = go west, right = go east
+// - Screen reader announces the location name and description on arrival
+// - Space bar repeats the current location info
+
+// A single location in the world
+class Location {
+	string name;
+	string description;
+	// Connections: index into the locations array, -1 means no exit that way
+	int north;
+	int south;
+	int east;
+	int west;
+
+	Location(string n, string desc, int n_exit = -1, int s_exit = -1, int e_exit = -1, int w_exit = -1) {
+		name = n;
+		description = desc;
+		north = n_exit;
+		south = s_exit;
+		east = e_exit;
+		west = w_exit;
+	}
+}
+
+// All locations in Ashveil Fields
+Location@[] locations;
+int player_location = 0; // index of where the player currently is
+
+void setup_world() {
+	// Build the world locations.
+	// Index 0: Starting Point
+	// Index 1: Ash Plains
+	// Index 2: Hollow Grove
+	// Index 3: Forgotten Graves
+	// Index 4: Grothael's Domain
+
+	locations.insert_last(Location(
+		"Starting Point",
+		"You wake on cold ash. The air is still. Something vast and dead surrounds you.",
+		1, -1, -1, -1  // north leads to Ash Plains
+	));
+
+	locations.insert_last(Location(
+		"Ash Plains",
+		"A wide open field of grey ash. The wind moves through it like a slow breath.",
+		2, 0, 3, -1  // north to Hollow Grove, south back to start, east to Forgotten Graves
+	));
+
+	locations.insert_last(Location(
+		"Hollow Grove",
+		"Dead trees stand like broken fingers. Something whispers between them.",
+		4, 1, -1, -1  // north to Grothael's Domain, south back to Ash Plains
+	));
+
+	locations.insert_last(Location(
+		"Forgotten Graves",
+		"Rows of unmarked stones. The ground here feels softer, like it wants to pull you down.",
+		-1, -1, -1, 1  // west back to Ash Plains
+	));
+
+	locations.insert_last(Location(
+		"Grothael's Domain",
+		"The ground rises here. Heavy silence. This is where it waits.",
+		-1, 2, -1, -1  // south back to Hollow Grove
+	));
+}
+
+void announce_location() {
+	Location@ loc = locations[player_location];
+	screen_reader_speak(loc.name + ". " + loc.description, true);
+}
+
+void try_move(int direction) {
+	// direction: 0=north, 1=south, 2=east, 3=west
+	Location@ loc = locations[player_location];
+	int destination = -1;
+	string dir_name = "";
+
+	if (direction == 0) { destination = loc.north; dir_name = "north"; }
+	else if (direction == 1) { destination = loc.south; dir_name = "south"; }
+	else if (direction == 2) { destination = loc.east;  dir_name = "east"; }
+	else if (direction == 3) { destination = loc.west;  dir_name = "west"; }
+
+	if (destination == -1) {
+		screen_reader_speak("You can't go " + dir_name + " from here.", true);
+		return;
+	}
+
+	player_location = destination;
+	announce_location();
+}
+
+// Returns true while exploration is running, false when player opens pause menu
+bool run_exploration() {
+	// Announce starting location on first entry
+	announce_location();
+
+	while (true) {
+		wait(5);
+
+		// Movement: arrow keys
+		if (key_pressed(KEY_UP))    try_move(0); // north
+		if (key_pressed(KEY_DOWN))  try_move(1); // south
+		if (key_pressed(KEY_RIGHT)) try_move(2); // east
+		if (key_pressed(KEY_LEFT))  try_move(3); // west
+
+		// Space: repeat current location
+		if (key_pressed(KEY_SPACE)) announce_location();
+
+		// Escape: exit exploration (pause menu)
+		if (key_pressed(KEY_ESCAPE)) {
+			screen_reader_speak("Paused.", true);
+			return false;
+		}
+	}
+	return false;
+}

@@ -1,0 +1,36 @@
+#include "main_menu.nvgt"
+#include "exploration.nvgt"
+
+void handle_menu_selection(int selection) {
+	switch(selection) {
+		case 0: // Start New Game
+			player_location = 0; // reset to starting point
+			setup_world();
+			run_exploration();
+			break;
+		case 1:
+			screen_reader_speak("Load game not yet implemented.", true);
+			wait(1500);
+			break;
+		case 2:
+			screen_reader_speak("Settings not yet implemented.", true);
+			wait(1500);
+			break;
+		case 3:
+			screen_reader_speak("Goodbye!", true);
+			wait(1000);
+			exit(0);
+			break;
+	}
+}
+
+void main() {
+	show_window("Ashveil Fields");
+	setup_world();
+	screen_reader_speak("Welcome to Ashveil Fields", true);
+	wait(1000);
+	while(true) {
+		int selection = show_main_menu();
+		if(selection >= 0) handle_menu_selection(selection);
+	}
+}

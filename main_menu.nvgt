@@ -1,0 +1,17 @@
+#include "menu.nvgt"
+
+int show_main_menu() {
+	menu m;
+	m.wrap = true;
+	m.intro_text = "Ashveil Fields - Main Menu";
+	m.focus_first_item = true;
+	m.click_sound = "sfx/menu/menu-item.ogg";
+	m.select_sound = "sfx/menu/select-item.ogg";
+	m.open_sound = "sfx/menu/open-menu.ogg";
+	m.wrap_sound = "sfx/menu/wrapper.ogg";
+	m.add_item("Start New Game");
+	m.add_item("Load Game");
+	m.add_item("Settings");
+	m.add_item("Exit");
+	return m.run();
+}
