@@ -1,0 +1,35 @@
+#include "menu.nvgt"
+
+void main() {
+	show_window("Menu Test");
+	
+	// Create menu
+	menu m;
+	m.intro_text = "Main Menu";
+	m.wrap = true; // Enable wrapping from last to first item
+	
+	// Set sound effects (using menu sounds from sfx/menu folder)
+	m.click_sound = "sfx/menu/menu-item.ogg"; // Sound when moving between items
+	m.select_sound = "sfx/menu/select-item.ogg"; // Sound when selecting an item
+	m.open_sound = "sfx/menu/open-menu.ogg"; // Sound when menu opens
+	m.wrap_sound = "sfx/menu/wrapper.ogg"; // Sound when wrapping from last to first or first to last
+	// Don't set close_sound to avoid overlap with select_sound
+	
+	// Add menu items
+	m.add_item("Continue Game", "continue");
+	m.add_item("Save Game", "save");
+	m.add_item("Load Game", "load");
+	m.add_item("Exit", "exit");
+	
+	// Show intro
+	m.intro();
+	
+	// Monitor menu
+	while (m.monitor()) {
+		wait(5);
+	}
+	
+	// The menu exited - user either pressed escape or selected an item
+	screen_reader_speak("Menu closed", true);
+	wait(1000);
+}

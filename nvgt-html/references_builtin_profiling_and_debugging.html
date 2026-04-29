@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Profiling and Debugging</title>
+</head>
+<body>
+<h1>Profiling and Debugging</h1>
+<h2>Functions</h2>
+<h3>assert</h3>
+<p>Evaluates an expression and terminates the script execution if the result is false.</p>
+<p>void assert(bool expression, string message = &quot;&quot;);</p>
+<h4>Arguments</h4>
+<ul>
+<li><p>expression: The expression to evaluate.</p>
+</li>
+<li><p>message: The message to display if false.</p>
+</li>
+</ul>
+<h4>Remarks</h4>
+<p>This is useful for testing and debugging scenarios, allowing you to report a problem.</p>
+<p>In the event that the evaluated expression returns false, an exception is thrown, using the message parameter in the event that the exception is unhandled.</p>
+<p>Please note that, unlike BGT, asserts can actually trigger in release builds.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	assert(false, &quot;I am an assertion violation. I love causing chaos!&quot;);
+}
+</code></pre>
+<h3>c_debug_message</h3>
+<p>Print a message to the C debugger.</p>
+<p>void c_debug_message(const string&amp;in message);</p>
+<h4>Arguments:</h4>
+<ul>
+<li>const string&amp;in message: The message to print to the C debugger's console.</li>
+</ul>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	c_debug_message(&quot;I am a debug message&quot;);
+	c_debug_break();
+}
+</code></pre>
+<h3>garbage_collect</h3>
+<p>Manually triggers the garbage collector.</p>
+<p>void garbage_collect(bool full = true);</p>
+<h3>Arguments</h3>
+<p>full: True for a full cycle, false for a small increment.</p>
+<h3>Remarks</h3>
+<p>If full is set to false, the garbage collector only runs a small increment. If you have set the garbage collect mode to manual, you will need to regularly call this function yourself throughout the game. Otherwise this will be done automatically every 5-25 milliseconds, either in a dedicated thread, or during a wait() operation.</p>
+<p>If full is set to true, this will do a full cleanout. This could take considerably longer, especially in larger games, so the automatic system never does this. It is up to you to perform a full cycle at a time that is appropriate for your game.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	garbage_collect();
+}
+</code></pre>
+<h3>generate_profile</h3>
+<p>Returns any data stored in the profiler.</p>
+<p>string generate_profile(bool reset = true);</p>
+<p>###Arguments</p>
+<ul>
+<li>reset: If true, resets profile data.</li>
+</ul>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	start_profiling();
+	wait(1000);
+	alert(&quot;Profile&quot;, generate_profile());
+}
+</code></pre>
+<h3>get_call_stack</h3>
+<p>Get the call stack (list of functions called) at the current point in time in your script.</p>
+<p>string get_call_stack();</p>
+<h4>Returns:</h4>
+<p>string: a formatted list of the call stack.</p>
+<h4>Remarks:</h4>
+<p>In the context of a catch block, it's better to use the <code>last_exception_call_stack</code> property. If you use <code>get_call_stack()</code>, you'll get the callstack where you are in the try statement, as opposed to the call stack that actually caused the exception being caught.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">// Define some example functions.
+void test1() {test2();}
+void test2() {test3();}
+void test3() {
+	alert(&quot;Call stack&quot;, get_call_stack());
+}
+void main() {
+	test1();
+}
+</code></pre>
+<h3>get_call_stack_size</h3>
+<p>Get the size of the call stack.</p>
+<p>int get_call_stack_size();</p>
+<h4>Returns:</h4>
+<p>int: the size of the call stack (i.e. how many functions deep are you currently?)</p>
+<h4>Remarks:</h4>
+<p>This function doesn't work in the context of exceptions. If you call it in a catch block, you'll most likely get the call stack in the try block, not what actually threw the exception.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void test1() {test2();}
+void test2() {test3();}
+void test3() {test4();}
+void test4() {
+	alert(&quot;Call stack size is&quot;, get_call_stack_size());
+}
+void main() {
+	test1();
+}
+</code></pre>
+<h3>get_exception_file</h3>
+<p>Get the name/path of the source file where the exception occurred.</p>
+<p>string get_exception_file();</p>
+<h4>Returns:</h4>
+<p>string: the name/path of the file where the exception was thrown.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	try {
+		// Throw an index-out-of-bounds error.
+		string[] arr = {&quot;a&quot;, &quot;test&quot;};
+		string item = arr[2];
+	}
+	catch {
+		alert(&quot;Exception file path&quot;, get_exception_file());
+	}
+}
+</code></pre>
+<h3>get_exception_function</h3>
+<p>Get the Angelscript function signature of the function that threw the exception.</p>
+<p>string get_exception_function();</p>
+<h4>Returns:</h4>
+<p>string: the Angelscript function signature of the throwing function.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	try {
+		// Throw an index-out-of-bounds error.
+		string[] arr = {&quot;a&quot;, &quot;test&quot;};
+		string item = arr[2];
+	}
+	catch {
+		alert(&quot;Exception function signature&quot;, get_exception_function());
+	}
+}
+</code></pre>
+<h3>get_exception_info</h3>
+<p>Get informative information about an exception, for example &quot;index-out-of-bounds&quot;.</p>
+<p>string get_exception_info();</p>
+<h4>Returns:</h4>
+<p>string: information about the exception currently being caught.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	try {
+		// Throw an index-out-of-bounds error.
+		string[] arr = {&quot;a&quot;, &quot;test&quot;};
+		string item = arr[2];
+	}
+	catch {
+		alert(&quot;Exception info&quot;, get_exception_info());
+	}
+}
+</code></pre>
+<h3>get_exception_line</h3>
+<p>Get the line an exception occurred on.</p>
+<p>int get_exception_line();</p>
+<h4>Returns:</h4>
+<p>int: the line number the exception occurred on.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	try {
+		// Throw an index-out-of-bounds error.
+		string[] arr = {&quot;a&quot;, &quot;test&quot;};
+		string item = arr[2];
+	}
+	catch {
+		alert(&quot;Exception line&quot;, get_exception_line());
+	}
+}
+</code></pre>
+<h3>get_last_error</h3>
+<p>Get the last error flagged by the engine.</p>
+<p>int get_last_error();</p>
+<h4>Returns:</h4>
+<p>int: the error code that was flagged.</p>
+<h4>Remarks</h4>
+<p>This will usually be flagged for recoverable errors in functions that can't return error information directly, such as input and conversion functions, or when more information is available, such as in file or threading operations. More serious errors will usually throw exceptions.</p>
+<p>Please note: At this time there are very few functions that make use of this flag.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	input_box(&quot;Test&quot;, &quot;Cancel to cause an error&quot;); // Error is set if you cancel.
+	alert(&quot;Error&quot;, get_last_error());
+}
+</code></pre>
+<h3>is_debugger_present</h3>
+<p>Determines if your app is being ran through a debugger.</p>
+<p>bool is_debugger_present();</p>
+<h4>Returns:</h4>
+<p>bool: true if a debugger is present, false otherwise.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	bool present = is_debugger_present();
+	if (present)
+		alert(&quot;Info&quot;, &quot;A debugger is present.&quot;);
+	else
+		alert(&quot;Info&quot;, &quot;A debugger is not present.&quot;);
+}
+</code></pre>
+<h3>reset_profiler</h3>
+<p>Resets the profiler.</p>
+<p>void reset_profiler();</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	start_profiling();
+	wait(1000);
+	reset_profiler(); // Profiler is still running.
+	wait(1000);
+	alert(&quot;Profile&quot;, generate_profile());
+}
+</code></pre>
+<h3>start_profiling</h3>
+<p>Starts the profiler.</p>
+<p>void start_profiling();</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	start_profiling();
+	wait(1000);
+	alert(&quot;Profile&quot;, generate_profile());
+}
+</code></pre>
+<h3>stop_profiling</h3>
+<p>Stops and resets the profiler.</p>
+<p>void stop_profiling();</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	start_profiling();
+	wait(1000);
+	stop_profiling();
+	wait(1000);
+	start_profiling();
+	wait(1000);
+	alert(&quot;Profile&quot;, generate_profile());
+}
+</code></pre>
+<h3>throw</h3>
+<p>Throws an exception with a particular message.</p>
+<p>void throw(const string&amp;in msg);</p>
+<h4>Arguments:</h4>
+<ul>
+<li>const string&amp;in msg: the message to include in your exception.</li>
+</ul>
+<h4>Remarks:</h4>
+<p>This is presently slightly limited, the only value of the exception you can set is the message. There are plans to expand this in the future.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	throw(&quot;Something went horribly wrong&quot;);
+}
+</code></pre>
+<h2>Global Properties</h2>
+<h3>garbage_collect_auto_frequency</h3>
+<p>Controls how often extra garbage collection is performed in automatic modes. Default is 300000 milliseconds (5 minutes). Valid values are from 2000 (2 seconds) to 86400000 (24 hours).</p>
+<p>int garbage_collect_auto_frequency;</p>
+<h3>Remarks</h3>
+<p>When this interval has passed, the system will lightly perform extra garbage cleanup.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	alert(&quot;GC frequency&quot;, garbage_collect_auto_frequency);
+}
+</code></pre>
+<h3>garbage_collect_mode</h3>
+<p>Set or retrieve the mode for the garbage collector. Default is 2 (see remarks below).</p>
+<p>int garbage_collect_mode;</p>
+<h3>Remarks</h3>
+<p>This has a range of 1 to 3, where:</p>
+<p>1 is manual (you are responsible for calling the garbage_collect function when convenient).</p>
+<p>2 is automatic (called every wait() cycle on the main thread before sleeping).</p>
+<p>3 is asynchronous (same as 2, but called on a dedicated thread).</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	alert(&quot;GC mode&quot;, garbage_collect_mode);
+}
+</code></pre>
+<h3>last_exception_call_stack</h3>
+<p>Returns the call stack of the currently thrown exception.</p>
+<p>string last_exception_call_stack;</p>
+<h4>Remarks:</h4>
+<p>In the context of a catch block, it's better to use this property over <code>get_call_stack()</code>. In a catch block, <code>get_call_stack()</code> will return the callstack where you are in the try statement, as opposed to the call stack that actually caused the exception being caught.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void test1() {test2();}
+void test2() {throw(&quot;I am an exception&quot;);}
+void main() {
+	try {
+		test1();
+	}
+	catch {
+		alert(&quot;Call stack&quot;, last_exception_call_stack);
+	}
+}
+</code></pre>
+<h3>SCRIPT_COMPILED</h3>
+<p>Determine if the script is compiled or not. I.e., are you running from source?</p>
+<p>bool SCRIPT_COMPILED;</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	alert(&quot;Example&quot;, SCRIPT_COMPILED ? &quot;The script is currently compiled&quot; : &quot;The script is not currently compiled&quot;);
+}
+</code></pre>
+<h3>SCRIPT_CURRENT_FILE</h3>
+<p>Returns the current file your script is running form.</p>
+<p>string SCRIPT_CURRENT_FILE;</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	alert(&quot;Your script is contained in&quot;, SCRIPT_CURRENT_FILE);
+}
+</code></pre>
+<h3>SCRIPT_CURRENT_FUNCTION</h3>
+<p>Returns the signature of the current function in your script.</p>
+<p>string SCRIPT_CURRENT_FUNCTION;</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	alert(&quot;The current function is&quot;, SCRIPT_CURRENT_FUNCTION);
+	random_func(&quot;&quot;, 0, 0, 0);
+}
+// Function with random unused parameters to showcase the function signatures.
+bool random_func(const string&amp; in a, int b, uint64 c, uint8 = 1) {
+	alert(&quot;The current function is&quot;, SCRIPT_CURRENT_FUNCTION);
+	return true;
+}
+</code></pre>
+<h3>SCRIPT_CURRENT_LINE</h3>
+<p>Returns the current line in your script as it's executing.</p>
+<p>string SCRIPT_CURRENT_LINE;</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	alert(&quot;The current line is&quot;, SCRIPT_CURRENT_LINE);
+}
+</code></pre>
+<h3>SCRIPT_EXECUTABLE</h3>
+<p>Returns the path of the executable running your script.</p>
+<p>string SCRIPT_EXECUTABLE;</p>
+<h4>Remarks:</h4>
+<p>If you're running from source, this will return the path to your NVGT binary.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	alert(&quot;The executable path of the script is&quot;, SCRIPT_EXECUTABLE);
+}
+</code></pre>
+
+</body>
+</html>

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>touch gesture management (touch.nvgt)</title>
+</head>
+<body>
+<h1>touch gesture management (touch.nvgt)</h1>
+<h2>Classes</h2>
+<h3>touch_gesture_manager</h3>
+<p>Detects and then converts raw touch screen finger data into gesture events which can be detected by your application or even converted to keyboard input.</p>
+<p>touch_gesture_manager();</p>
+<h4>Remarks:</h4>
+<p>This is the highest level interface NVGT offers to accessing touch screens. It looks at what fingers are touching the screen and where, and by monitoring that data over time, derives gestures such as swipes and taps from that data before passing them along to whatever interface you register to receive them.</p>
+<p>An interface is included by default (see the touch_keyboard_interface class), which convertes these events into simulated keyboard input for you so that adding touch support to your game becomes as simple as mapping gesture names to keycode lists.</p>
+<p>The basic usage of this class is to create an instatnce of it somewhere, before attaching any number of touch_interface instances to the manager and finally calling manager.monitor() within the loops of your programs to receive gesture events.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">#include&quot;touch.nvgt&quot;
+#include&quot;speech.nvgt&quot;
+touch_gesture_manager touch;
+void main() {
+	show_window(&quot;touch screen test&quot;);
+	//attach multiple keys to a single gesture.
+	int[] t = {KEY_TAB, KEY_LSHIFT};
+	touch_keyboard_interface testsim(touch, {{&quot;swipe_left1f&quot;, KEY_LEFT}, {&quot;swipe_right1f&quot;, KEY_RIGHT}, {&quot;swipe_up1f&quot;, KEY_UP}, {&quot;swipe_down1f&quot;, KEY_DOWN}, {&quot;double_tap1f&quot;, KEY_RETURN}, {&quot;tripple_tap1f&quot;, t}, {&quot;swipe_left2f&quot;, KEY_ESCAPE}, {&quot;swipe_right2f&quot;, KEY_Q}, {&quot;double_tap2f&quot;, KEY_SPACE}});
+	touch.add_touch_interface(testsim);
+	dictionary@d = {{&quot;double_tap1f&quot;, KEY_X}, {&quot;double_tap2f&quot;, KEY_Z}};
+	// Demonstrate registering an interface for only a portion of the screen.
+	touch.add_touch_interface(touch_keyboard_interface(touch, d, 0.5, 1.0, 0.5, 1.0));
+	while (!key_pressed(KEY_ESCAPE) and !key_pressed(KEY_AC_BACK)) {
+		wait(5);
+		touch.monitor();
+		if (key_pressed(KEY_LEFT)) speak(&quot;left&quot;);
+		if (key_pressed(KEY_RIGHT)) speak(&quot;right&quot;);
+		if (key_pressed(KEY_DOWN)) speak(&quot;down&quot;);
+		if (key_pressed(KEY_UP)) speak(&quot;up&quot;);
+		if (key_pressed(KEY_TAB)) {
+			speak(&quot;tripple tap&quot;);
+			if (key_down(KEY_LSHIFT) or key_down(KEY_RSHIFT)) speak(&quot;you are holding down shift&quot;, false);
+		}
+		if (key_pressed(KEY_SPACE)) speak(&quot;double tap 2 fingers&quot;);
+		if (key_pressed(KEY_ESCAPE)) exit();
+		if (key_pressed(KEY_Q)) speak(&quot;swipe right 2 fingers&quot;);
+		if (key_pressed(KEY_RETURN)) speak(&quot;you just double tapped the screen!&quot;, false);
+		if (key_pressed(KEY_X)) speak(&quot;You just double tapped another part of the screen!&quot;);
+		if (key_pressed(KEY_Z)) speak(&quot;You just double tapped with 2 fingers on another part of the screen!&quot;);
+	}
+}
+</code></pre>
+<h4>Methods</h4>
+<h5>add_touch_interface</h5>
+<p>Adds a single interface to the list of interfaces that will receive touch events.</p>
+<p><code>bool add_touch_interface(touch_interface@ interface);</code></p>
+<h2>Arguments:</h2>
+<ul>
+<li>touch_interface@ interface: The interface to add to the manager.</li>
+</ul>
+<h2>Returns:</h2>
+<p>bool: True if the interface was successfully added, false otherwise.</p>
+<h2>Remarks:</h2>
+<p>You can add multiple interfaces to a gesture manager because different interfaces can receive different events for various parts of the screen. An interface can simply return false in its is_bounds method at any time to pass the gesture event to the next handler in the chain. Gesture interfaces are evaluated from newest to oldest.</p>
+<h5>clear_touch_interfaces</h5>
+<p>Removes all interfaces from the manager.</p>
+<p><code>void clear_touch_interfaces();</code></p>
+<h2>Remarks:</h2>
+<p>This method clears all registered touch interfaces, effectively disabling all gesture handling until new interfaces are added.</p>
+<h5>is_available</h5>
+<p>Determine whether any touch devices are available to receive events from.</p>
+<p>bool is_available();</p>
+<h6>Returns:</h6>
+<p>bool: true if at least one touch device is available on the system, false otherwise.</p>
+<h6>Remarks:</h6>
+<p>It is worth noting that due to circumstances outside our control, sometimes touch devices don't appear in the list until after you have touched them at least once. Therefor you should not use this method at program startup to determine with finality that no touch device is available, but could instead use it during program lifetime to monitor for whether touch support appears or disappears.</p>
+<pre><code class="language-NVGT">#include &quot;touch.nvgt&quot;
+// Example:
+touch_gesture_manager touch;
+void main() {
+	wait(1000); // Give the user some time to touch the screen to make sure it appears.
+	if (!touch.is_available()) alert(&quot;warning&quot;, &quot;This system does not appear to support touch screen devices&quot;);
+}
+</code></pre>
+<h5>monitor</h5>
+<p>Check for the latest touch events.</p>
+<p><code>void monitor();</code></p>
+<h2>Remarks:</h2>
+<p>This function must be called in all of your game's loops in order for the system to work properly. Not doing this will lead to undefined behavior.</p>
+<h5>set_touch_interfaces</h5>
+<p>Sets the list of interfaces that will receive touch events.</p>
+<p><code>bool set_touch_interfaces(touch_interface@[] interfaces, bool append = false);</code></p>
+<h2>Arguments:</h2>
+<ul>
+<li>touch_interface@[]@ interfaces: A list of interfaces that will receive touch events.</li>
+<li>bool append = false: Determines whether to append to the list of existing interfaces vs. replacing it.</li>
+</ul>
+<h2>Returns:</h2>
+<p>bool: True if a change was made to the interface list, false otherwise.</p>
+<h2>Remarks:</h2>
+<p>You can pass multiple interfaces to a gesture manager because different interfaces can receive different events for various parts of the screen. An interface can simply return false in its is_bounds method at any time to pass the gesture event to the next handler in the chain. Gesture interfaces are evaluated from newest to oldest.</p>
+<h4>Properties</h4>
+<h5>flick_velocity_threshold</h5>
+<p>The minimum velocity (normalized distance per second) required to trigger a flick gesture instead of a regular swipe.</p>
+<p><code>float flick_velocity_threshold = 1.5f;</code></p>
+<h2>Remarks:</h2>
+<p>Flick gestures are faster versions of swipes that can trigger different actions in your interface.</p>
+<h5>hold_jitter_threshold</h5>
+<p>The maximum distance (normalized 0.0-1.0) a finger can move while still being considered stationary for long press detection.</p>
+<p><code>float hold_jitter_threshold = 0.05f;</code></p>
+<h2>Remarks:</h2>
+<p>If a finger moves more than this distance from its starting position, long press and hold events will not trigger.</p>
+<h5>long_press_time</h5>
+<p>The minimum time in milliseconds a finger must remain stationary to trigger a long press.</p>
+<p><code>uint long_press_time = 600;</code></p>
+<h2>Remarks:</h2>
+<p>Default value is 600 milliseconds. The finger must not move beyond the hold_jitter_threshold during this time.</p>
+<h5>multi_tap_timeout</h5>
+<p>The maximum time in milliseconds between consecutive taps to be considered part of a multi-tap sequence.</p>
+<p><code>uint multi_tap_timeout = 600;</code></p>
+<h2>Remarks:</h2>
+<p>Default value is 600 milliseconds. This controls how quickly users must perform double-taps, triple-taps, etc.</p>
+<h5>swipe_min_dist</h5>
+<p>The minimum distance (normalized 0.0-1.0) a finger must travel to be considered a swipe.</p>
+<p><code>float swipe_min_dist = 0.1f;</code></p>
+<h2>Remarks:</h2>
+<p>This value is in normalized coordinates where 1.0 represents the full width or height of the screen.</p>
+<h5>swipe_segment_threshold</h5>
+<p>The minimum distance (normalized 0.0-1.0) before detecting a new swipe direction in a compound swipe.</p>
+<p><code>float swipe_segment_threshold = 0.1f;</code></p>
+<h2>Remarks:</h2>
+<p>This controls how sensitive the system is to direction changes during compound swipes (e.g., L-shaped swipes).</p>
+<h5>tap_max_delay</h5>
+<p>The maximum time in milliseconds between a finger going down and up to be considered a tap.</p>
+<p><code>uint tap_max_delay = 250;</code></p>
+<h2>Remarks:</h2>
+<p>Default value is 250 milliseconds. Increase this if users are having trouble registering taps.</p>
+<h3>touch_interface</h3>
+<p>Base class for creating custom touch gesture handlers.</p>
+<p><code>touch_interface(touch_gesture_manager@ parent, float minx = TOUCH_UNCOORDINATED, float maxx = TOUCH_UNCOORDINATED, float miny = TOUCH_UNCOORDINATED, float maxy = TOUCH_UNCOORDINATED);</code></p>
+<h2>Arguments:</h2>
+<ul>
+<li>touch_gesture_manager@ parent: A handle to the manager this interface will be attached to.</li>
+<li>float minx, maxx, miny, maxy = TOUCH_UNCOORDINATED: The bounds of this interface in normalized coordinates (0.0-1.0), default is entire screen.</li>
+</ul>
+<h2>Remarks:</h2>
+<p>This is the base class that all touch interfaces inherit from. You can extend this class to create custom gesture handlers with specialized behavior. The class provides virtual methods for all gesture types that you can override in derived classes.</p>
+<p>Any method starting with the word &quot;on_&quot; that you see in the methods list for this base class is meant to be overwridden, such as on_long_press, on_double tap etc.</p>
+<h4>Methods</h4>
+<h5>on_compound_swipe</h5>
+<p>Handles compound swipe gestures.</p>
+<p><code>void on_compound_swipe(touch_screen_finger@ finger, int[] directions);</code></p>
+<h2>Arguments:</h2>
+<ul>
+<li>touch_screen_finger@ finger: The finger that performed the compound swipe.</li>
+<li>int[] directions: Array of direction values representing the path of the swipe.</li>
+</ul>
+<h2>Remarks:</h2>
+<p>Compound swipes occur when a finger changes direction during a single swipe gesture, such as an L-shaped or Z-shaped motion.</p>
+<h5>on_double_tap</h5>
+<p>Handles double tap gestures.</p>
+<p><code>void on_double_tap(touch_screen_finger@ finger, uint finger_count);</code></p>
+<h6>Arguments:</h6>
+<ul>
+<li>touch_screen_finger@ finger: The primary finger that triggered this gesture.</li>
+<li>uint finger_count: The number of fingers that this gesture consists of.</li>
+</ul>
+<h5>on_flick</h5>
+<p>Handles flick gestures.</p>
+<p><code>void on_flick(touch_screen_finger@ finger, int direction, float velocity);</code></p>
+<h6>Arguments:</h6>
+<ul>
+<li>touch_screen_finger@ finger: The finger that performed the flick.</li>
+<li>int direction: The direction of the flick (see swipe_touch_directions enum).</li>
+<li>float velocity: The velocity of the flick in normalized units per second.</li>
+</ul>
+<h6>Remarks:</h6>
+<p>Flicks are detected when a swipe's velocity exceeds <code>flick_velocity_threshold</code>.</p>
+<h5>on_hold</h5>
+<p>Handles hold gestures.</p>
+<p><code>void on_hold(touch_screen_finger@ finger, uint finger_count);</code></p>
+<h6>Arguments:</h6>
+<ul>
+<li>touch_screen_finger@ finger: The primary finger that triggered this gesture.</li>
+<li>uint finger_count: The number of fingers that this gesture consists of.</li>
+</ul>
+<h6>Remarks:</h6>
+<p>Triggered continuously while a finger continues to be held down after a long press has been detected.</p>
+<h5>on_long_press</h5>
+<p>Handles long press gestures.</p>
+<p><code>void on_long_press(touch_screen_finger@ finger, uint finger_count);</code></p>
+<h6>Arguments:</h6>
+<ul>
+<li>touch_screen_finger@ finger: The primary finger that triggered this gesture.</li>
+<li>uint finger_count: The number of fingers that this gesture consists of.</li>
+</ul>
+<h6>Remarks:</h6>
+<p>Triggered once when a finger has been held down for longer than <code>long_press_time</code> without moving beyond <code>hold_jitter_threshold</code>.</p>
+<h5>on_released_finger</h5>
+<p>Called when a finger is lifted from the screen.</p>
+<p><code>void on_released_finger(touch_screen_finger@ finger);</code></p>
+<h6>Arguments:</h6>
+<ul>
+<li>touch_screen_finger@ finger: The finger that was just released.</li>
+</ul>
+<h6>Remarks:</h6>
+<p>This is useful for cleanup operations, such as releasing simulated keys.</p>
+<h5>on_single_tap</h5>
+<p>Handles single tap gestures.</p>
+<p><code>void on_single_tap(touch_screen_finger@ finger, uint finger_count);</code></p>
+<h6>Arguments:</h6>
+<ul>
+<li>touch_screen_finger@ finger: The primary finger that triggered this gesture.</li>
+<li>uint finger_count: The number of fingers that this gesture consists of.</li>
+</ul>
+<h5>on_swipe_down</h5>
+<p>Handles swipe down gestures.</p>
+<p><code>void on_swipe_down(touch_screen_finger@ finger);</code></p>
+<h6>Arguments:</h6>
+<ul>
+<li>touch_screen_finger@ finger: The primary finger that triggered this gesture.</li>
+</ul>
+<h5>on_swipe_down_left</h5>
+<p>Handles swipe down-left gestures.</p>
+<p><code>void on_swipe_down_left(touch_screen_finger@ finger);</code></p>
+<h6>Arguments:</h6>
+<ul>
+<li>touch_screen_finger@ finger: The primary finger that triggered this gesture.</li>
+</ul>
+<h6>Remarks:</h6>
+<p>These diagonal swipe methods are only triggered when <code>touch_enable_8_way_swipes</code> is set to true.</p>
+<h5>on_swipe_down_right</h5>
+<p>Handles swipe down-right gestures.</p>
+<p><code>void on_swipe_down_right(touch_screen_finger@ finger);</code></p>
+<h6>Arguments:</h6>
+<ul>
+<li>touch_screen_finger@ finger: The primary finger that triggered this gesture.</li>
+</ul>
+<h6>Remarks:</h6>
+<p>These diagonal swipe methods are only triggered when <code>touch_enable_8_way_swipes</code> is set to true.</p>
+<h5>on_swipe_left</h5>
+<p>Handles swipe left gestures.</p>
+<p><code>void on_swipe_left(touch_screen_finger@ finger);</code></p>
+<h6>Arguments:</h6>
+<ul>
+<li>touch_screen_finger@ finger: The primary finger that triggered this gesture.</li>
+</ul>
+<h5>on_swipe_right</h5>
+<p>Handles swipe right gestures.</p>
+<p><code>void on_swipe_right(touch_screen_finger@ finger);</code></p>
+<h6>Arguments:</h6>
+<ul>
+<li>touch_screen_finger@ finger: The primary finger that triggered this gesture.</li>
+</ul>
+<h5>on_swipe_up</h5>
+<p>Handles swipe up gestures.</p>
+<p><code>void on_swipe_up(touch_screen_finger@ finger);</code></p>
+<h6>Arguments:</h6>
+<ul>
+<li>touch_screen_finger@ finger: The primary finger that triggered this gesture.</li>
+</ul>
+<h5>on_swipe_up_left</h5>
+<p>Handles swipe up-left gestures.</p>
+<p><code>void on_swipe_up_left(touch_screen_finger@ finger);</code></p>
+<h6>Arguments:</h6>
+<ul>
+<li>touch_screen_finger@ finger: The primary finger that triggered this gesture.</li>
+</ul>
+<h6>Remarks:</h6>
+<p>These diagonal swipe methods are only triggered when <code>touch_enable_8_way_swipes</code> is set to true.</p>
+<h5>on_swipe_up_right</h5>
+<p>Handles swipe up-right gestures.</p>
+<p><code>void on_swipe_up_right(touch_screen_finger@ finger);</code></p>
+<h6>Arguments:</h6>
+<ul>
+<li>touch_screen_finger@ finger: The primary finger that triggered this gesture.</li>
+</ul>
+<h6>Remarks:</h6>
+<p>These diagonal swipe methods are only triggered when <code>touch_enable_8_way_swipes</code> is set to true.</p>
+<h5>on_triple_tap</h5>
+<p>Handles triple tap gestures.</p>
+<p><code>void on_tripple_tap(touch_screen_finger@ finger, uint finger_count);</code></p>
+<h6>Arguments:</h6>
+<ul>
+<li>touch_screen_finger@ finger: The primary finger that triggered this gesture.</li>
+<li>uint finger_count: The number of fingers that this gesture consists of.</li>
+</ul>
+<h4>Properties</h4>
+<h5>allow_passthrough</h5>
+<p>Determines whether gestures should continue to be processed by other interfaces after this one handles them.</p>
+<p><code>bool allow_passthrough = false;</code></p>
+<h2>Remarks:</h2>
+<p>When set to true, gesture events will be passed to the next interface in the chain even after this interface processes them. This allows multiple interfaces to respond to the same gesture.</p>
+<h3>touch_keyboard_interface</h3>
+<p>Convert gesture events to simulated keyboard input.</p>
+<p><code>touch_keyboard_interface(touch_gesture_manager@ parent, dictionary@ map, float minx = TOUCH_UNCOORDINATED, float maxx = TOUCH_UNCOORDINATED, float miny = TOUCH_UNCOORDINATED, float maxy = TOUCH_UNCOORDINATED);</code></p>
+<h2>Arguments:</h2>
+<ul>
+<li>touch_gesture_manager@ parent: A handle to the manager you intend to add this interface to.</li>
+<li>dictionary@ map: A mapping of gestures to keycode lists (see remarks).</li>
+<li>float minx, maxx, miny, maxy = TOUCH_UNCOORDINATED: The bounds of this interface, default for entire screen or custom.</li>
+</ul>
+<h2>Remarks:</h2>
+<p>This interface works by receiving a mapping of gesture names or IDs to lists of keycodes that should be simulated.</p>
+<p>The basic format of gesture IDs consists of a gesture name followed by a number of fingers and the letter f. For example, to detect a 2 finger swipe right gesture, you would use the key &quot;swipe_right2f&quot; in the mapping dictionary.</p>
+<h2>Available gesture names:</h2>
+<p><strong>Basic swipes (4-way):</strong></p>
+<ul>
+<li>swipe_left</li>
+<li>swipe_right</li>
+<li>swipe_up</li>
+<li>swipe_down</li>
+</ul>
+<p><strong>Diagonal swipes (8-way, requires <code>touch_enable_8_way_swipes = true</code>):</strong></p>
+<ul>
+<li>swipe_up_left</li>
+<li>swipe_up_right</li>
+<li>swipe_down_left</li>
+<li>swipe_down_right</li>
+</ul>
+<p><strong>Taps:</strong></p>
+<ul>
+<li>single_tap (or just use the numbered versions below)</li>
+<li>double_tap</li>
+<li>tripple_tap</li>
+<li>4_tap, 5_tap, etc. (for higher tap counts)</li>
+</ul>
+<p><strong>Advanced gestures:</strong></p>
+<ul>
+<li>flick_left, flick_right, flick_up, flick_down (fast swipes)</li>
+<li>long_press (finger held down without movement)</li>
+<li>Compound swipes (e.g., &quot;swipe_left_up&quot; for an L-shaped gesture)</li>
+</ul>
+<h2>Example gesture mappings:</h2>
+<pre><code class="language-nvgt">dictionary@ gestures = {
+    {&quot;swipe_left1f&quot;, KEY_LEFT},           // 1-finger swipe left
+    {&quot;swipe_right2f&quot;, KEY_RIGHT},         // 2-finger swipe right
+    {&quot;double_tap1f&quot;, KEY_RETURN},         // Double tap with 1 finger
+    {&quot;tripple_tap2f&quot;, KEY_ESCAPE},        // Triple tap with 2 fingers
+    {&quot;long_press1f&quot;, KEY_SPACE},          // Long press with 1 finger
+    {&quot;flick_up1f&quot;, KEY_PAGEUP}            // Quick flick upward
+};
+</code></pre>
+<h2>Constants</h2>
+<h3>TOUCH_UNCOORDINATED</h3>
+<pre><code>const float TOUCH_UNCOORDINATED = -10.0f;
+</code></pre>
+<h4>Remarks:</h4>
+<p>Special value used to indicate that a touch interface should respond to the entire screen rather than a specific bounded region.</p>
+<h2>Enums</h2>
+<h3>swipe_touch_directions</h3>
+<pre><code>enum swipe_touch_directions {
+    swipe_touch_direction_left = 0,
+    swipe_touch_direction_right,
+    swipe_touch_direction_up,
+    swipe_touch_direction_down,
+    swipe_touch_direction_up_left,
+    swipe_touch_direction_up_right,
+    swipe_touch_direction_down_left,
+    swipe_touch_direction_down_right
+}
+</code></pre>
+<h4>Remarks:</h4>
+<p>These values represent the possible directions for swipe gestures. The diagonal directions are only used when <code>touch_enable_8_way_swipes</code> is enabled.</p>
+<h2>Global Properties</h2>
+<h3>touch_enable_8_way_swipes</h3>
+<pre><code>bool touch_enable_8_way_swipes = false;
+</code></pre>
+<h4>Remarks:</h4>
+<p>When set to true, enables detection of 8-way directional swipes (including diagonals: up_left, up_right, down_left, down_right). When false, only 4-way swipes are detected (up, down, left, right).</p>
+
+</body>
+</html>

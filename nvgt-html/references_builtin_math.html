@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Math</title>
+</head>
+<body>
+<h1>Math</h1>
+<h2>Classes</h2>
+<h3>aabb</h3>
+<p>A class representing an axis-aligned bounding box (AABB).</p>
+<p>aabb();</p>
+<h4>Remarks:</h4>
+<p>AABBs are numbers representing the corners of a fixed, non-rotating, rectangular box. This is useful for such functions as collision detection, defining world regions and so on.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	aabb box1;
+	aabb box2;
+	box1.min = vector(1, 1, 1);
+	box1.max = vector(5, 5, 5);
+	box2.min = vector(2, 2, 2);
+	box2.max = vector(4, 4, 4);
+if (box1.contains(box2)) alert(&quot;Boxed in a box!&quot;, &quot;Box1 contains box2.&quot;);
+}
+</code></pre>
+<h4>Methods</h4>
+<h5>apply_scale</h5>
+<p>Scales the box by multiplying both min and max directly with the given scale vector. This causes the box to scale relative to the origin (0,0,0), meaning both its size and position will change if it's not centered at the origin.</p>
+<p>void aabb::apply_scale(const vector&amp;in scale);</p>
+<h6>Arguments:</h6>
+<ul>
+<li>scale: A vector containing the factors to scale by.</li>
+</ul>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	aabb b;
+	b.min = vector(1, 3, 5);
+	b.max = vector(3, 5, 7);
+	b.apply_scale(vector(2, 2, 2));
+	alert(&quot;The bottom left corner of the box is located at&quot;, round(b.min.x, 0)+&quot;, &quot;+round(b.min.y, 0)+&quot;, &quot;+round(b.min.z, 0)); // 2, 6, 10
+	alert(&quot;The top right corner of the box is located at&quot;, round(b.max.x, 0)+&quot;, &quot;+round(b.max.y, 0)+&quot;, &quot;+round(b.max.z, 0)); // 6, 10, 14
+}
+</code></pre>
+<h5>contains</h5>
+<p>Checks whether another AABB is fully contained within this one.</p>
+<p>bool aabb::contains(const aabb&amp;in other) const;</p>
+<p>Checks whether the given point lies inside this AABB, optionally with a margin of error (epsilon).</p>
+<p>bool contains(const vector&amp;in point, float epsilon = EPSILON) const</p>
+<h6>Arguments (1):</h6>
+<ul>
+<li>other: Another AABB to compare.</li>
+</ul>
+<h6>Arguments (2):</h6>
+<ul>
+<li><p>point: The point to check for.</p>
+</li>
+<li><p>epsilon: Error tolerance level (default is constant EPSILON, which should be fine for most cases).</p>
+</li>
+</ul>
+<h6>Remarks (1):</h6>
+<p>Unlike the test_collision method, this method tests whether one box is fully contained inside another. If any part of the inner box is outside the boundaries of the first, this method will return false.</p>
+<h6>Remarks (2):</h6>
+<p>EPSILON is a very small floating point constant (1.19e-7) used to allow tolerance in equality or boundary checks due to rounding errors in floating point math. Changing this to a smaller value (such as 0) could lead to subtle bugs when comparing floating point values, while changing it to a larger value could provide incorrect results. It is therefore recommended to leave this parameter untouched unless you are changing it for a specific edge case.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	aabb b1;
+	aabb b2;
+	b1.min = vector(1, 1, 1);
+	b1.max = vector(5, 5, 5);
+	b2.min = vector(3, 3, 3);
+	b2.max = vector(5, 5, 5);
+	// Both these conditions should be true.
+	if (b1.contains(b2)) alert(&quot;Boxed in a box!&quot;, &quot;box1 contains box2.&quot;);
+	if (b1.contains(vector(1,2,3))) alert(&quot;Point found!&quot;, &quot;box1 contains point 1,2,3.&quot;);
+}
+</code></pre>
+<h5>inflate</h5>
+<p>Expands the box by the given amounts in all directions. This means that the total size increases by twice the given values.</p>
+<p>void aabb::inflate(float x, float y, float z);</p>
+<h6>Arguments:</h6>
+<ul>
+<li><p>x: Value to inflate X axis.</p>
+</li>
+<li><p>y: Value to inflate Y axis.</p>
+</li>
+<li><p>z: Value to inflate Z axis.</p>
+</li>
+</ul>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	aabb b;
+	b.min = vector(1, 3, 5);
+	b.max = vector(2, 4, 6);
+	b.inflate(1, 1, 1);
+	alert(&quot;The bottom left corner of the box is located at&quot;, round(b.min.x, 0)+&quot;, &quot;+round(b.min.y, 0)+&quot;, &quot;+round(b.min.z, 0));
+	alert(&quot;The top right corner of the box is located at&quot;, round(b.max.x, 0)+&quot;, &quot;+round(b.max.y, 0)+&quot;, &quot;+round(b.max.z, 0));
+}
+</code></pre>
+<h5>inflate_with_point</h5>
+<p>Expands the box only if necessary to ensure the given point is contained within it. If the point is already inside, nothing changes.</p>
+<p>void aabb::inflate_with_point(const vector&amp;in point);</p>
+<h6>Arguments:</h6>
+<p>point: The point to include.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	aabb b;
+	b.min = vector(1, 3, 5);
+	b.max = vector(3, 5, 7);
+	b.inflate_with_point(vector(3, 6, 9)); // Only the max should change here.
+	alert(&quot;The bottom left corner of the box is located at&quot;, round(b.min.x, 0)+&quot;, &quot;+round(b.min.y, 0)+&quot;, &quot;+round(b.min.z, 0));
+	alert(&quot;The top right corner of the box is located at&quot;, round(b.max.x, 0)+&quot;, &quot;+round(b.max.y, 0)+&quot;, &quot;+round(b.max.z, 0));
+}
+</code></pre>
+<h5>merge</h5>
+<p>Sets this AABB to be the bounding box that contains both aabb1 and aabb2.</p>
+<p>void aabb::merge(const aabb&amp;in aabb1, const aabb&amp;in aabb2);</p>
+<h6>Arguments:</h6>
+<ul>
+<li><p>aabb1: The first box to merge.</p>
+</li>
+<li><p>aabb2: The second box to merge.</p>
+</li>
+</ul>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	aabb b1;
+	aabb b2;
+	aabb b3;
+	b1.min = vector(0, 0, 0);
+	b1.max = vector(50, 500, 5000);
+	b2.min = vector(1, 3, 5);
+	b2.max = vector(5, 5, 5);
+	b3.min = vector(9, 9, 9);
+	b3.max = vector(12, 15, 18);
+	b1.merge(b2, b3); // Completely changes the size to merge 2 and 3 into 1.
+	alert(&quot;The bottom left corner of the box is located at&quot;, round(b1.min.x, 0)+&quot;, &quot;+round(b1.min.y, 0)+&quot;, &quot;+round(b1.min.z, 0));
+	alert(&quot;The top right corner of the box is located at&quot;, round(b1.max.x, 0)+&quot;, &quot;+round(b1.max.y, 0)+&quot;, &quot;+round(b1.max.z, 0));
+}
+</code></pre>
+<h5>merge_with</h5>
+<p>Expands this AABB to fully contain both itself and the other AABB.</p>
+<p>void aabb::merge_with(const aabb&amp;in aabb);</p>
+<h6>Arguments:</h6>
+<p>aabb: The AABB to merge.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	aabb b1;
+	aabb b2;
+	b1.min = vector(1, 3, 5);
+	b1.max = vector(5, 5, 5);
+	b2.min = vector(9, 9, 9);
+	b2.max = vector(12, 15, 18);
+	b1.merge_with(b2);
+	alert(&quot;The bottom left corner of the box is located at&quot;, round(b1.min.x, 0)+&quot;, &quot;+round(b1.min.y, 0)+&quot;, &quot;+round(b1.min.z, 0));
+	alert(&quot;The top right corner of the box is located at&quot;, round(b1.max.x, 0)+&quot;, &quot;+round(b1.max.y, 0)+&quot;, &quot;+round(b1.max.z, 0));
+}
+</code></pre>
+<h5>raycast</h5>
+<p>Casts a ray at the box and, if it intersects, gives you the exact point where it hits.</p>
+<p>bool aabb::raycast(const ray&amp;in ray, vector&amp;out hit_point);</p>
+<h6>Arguments:</h6>
+<ul>
+<li><p>ray: The ray to cast.</p>
+</li>
+<li><p>hit_point (out): Stores the hit point where the ray collided with the box.</p>
+</li>
+</ul>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	aabb b;
+	b.min = vector(1, 1, 1);
+	b.max = vector(10, 10, 2);
+	vector start = vector(50, 50, 1);
+	vector target = vector(5, 5, 1);
+	ray r(start, target, 100);
+	vector hit;
+	if (b.raycast(r, hit)) alert(&quot;Boom!&quot;, &quot;We collided at &quot;+round(hit.x, 0)+&quot;, &quot;+round(hit.y, 0)+&quot;, &quot;+round(hit.z, 0)+&quot;.&quot;);
+}
+</code></pre>
+<h5>test_collision</h5>
+<p>Checks if the position of one box would collide or overlap with another.</p>
+<p>bool aabb::test_collision(const aabb&amp;in aabb) const;</p>
+<h6>Arguments:</h6>
+<p>aabb: The box to compare with.</p>
+<h6>Remarks</h6>
+<p>Where the contains() method checks whether one box is fully contained within another, this method merely checks whether two boxes are touching.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	aabb b1;
+	aabb b2;
+	b1.min = vector(5, 5, 0);
+	b1.max = vector(10, 10, 0);
+	b2.min = vector(1, 1, 0);
+	b2.max = vector(5, 5, 0);
+	if (b1.test_collision(b2)) alert(&quot;Bang!&quot;, &quot;We collided.&quot;);
+}
+</code></pre>
+<h5>test_collision_triangle_aabb</h5>
+<p>Checks whether a triangle (given by 3 points) intersects the AABB.</p>
+<p>bool aabb::test_collision_triangle_aabb(const array<vector>@ points) const;</p>
+<h6>Arguments:</h6>
+<p>points: The points of the triangle.</p>
+<h6>Remarks:</h6>
+<p>This method would be the same as placing the minimum and maximum vectors of the triangle inside another AABB and calling test_collision.</p>
+<p>Note that if the input parameter doesn't represent a triangle (I.E. have exactly three points), the method will throw an exception.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector[] points;
+	points.insert_last(vector(2, 2, 0));
+	points.insert_last(vector(8, 2, 0));
+	points.insert_last(vector(5, 5, 0));
+	aabb b;
+	b.min = vector(1, 1, 0);
+	b.max = vector(12, 15, 5);
+	if (b.test_collision_triangle_aabb(points)) alert(&quot;Bang!&quot;, &quot;We collided.&quot;);
+}
+</code></pre>
+<h5>test_ray_intersect</h5>
+<p>Checks whether a ray (straight line) intersects the box, given a starting point, direction, and distance.</p>
+<p>bool aabb::test_ray_intersect(const vector&amp;in ray_origin, const vector&amp;in ray_direction, float ray_max_fraction);</p>
+<h6>Arguments:</h6>
+<ul>
+<li><p>ray_origin: The starting position.</p>
+</li>
+<li><p>ray_direction: The direction you expect to move.</p>
+</li>
+<li><p>ray_max_fraction: The maximum distance you expect to travel.</p>
+</li>
+</ul>
+<h6>Remarks</h6>
+<p>This is useful for weapon aiming or pathfinding systems.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	aabb b;
+	b.min = vector(1, 1, 1);
+	b.max = vector(10, 10, 2);
+	vector start = vector(50, 50, 1);
+	vector target = vector(5, 5, 1);
+	vector dir = (target - start);
+	dir.normalize();
+	if (b.test_ray_intersect(start, dir, 100)) alert(&quot;Boom!&quot;, &quot;We collided.&quot;);
+}
+</code></pre>
+<h4>Properties</h4>
+<h5>center</h5>
+<p>A read-only property representing the center of the box, calculated based on min and max.</p>
+<p>vector aabb::center const;</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	aabb b;
+	b.min = vector(1, 3, 5);
+	b.max = vector(5, 3, 7);
+	alert(&quot;The center of the box is located at&quot;, round(b.center.x, 0)+&quot;, &quot;+round(b.center.y, 0)+&quot;, &quot;+round(b.center.z, 0));
+}
+</code></pre>
+<h5>extent</h5>
+<p>A read-only property representing the extent of the box, calculated based on min and max.</p>
+<p>Note that &quot;extent&quot; calculates from min, not from center. Therefore in this case, extent is synonymous with size.</p>
+<p>vector aabb::extent const;</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	aabb b;
+	b.min = vector(1, 3, 5);
+	b.max = vector(5, 3, 7);
+	alert(&quot;The extent of the box is located at&quot;, round(b.extent.x, 0)+&quot;, &quot;+round(b.extent.y, 0)+&quot;, &quot;+round(b.extent.z, 0)); // 4,0,2.
+}
+</code></pre>
+<h5>max</h5>
+<p>Represents the maximum coordinates (top right corner) of the box.</p>
+<p>vector aabb::max const;</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	aabb b;
+	b.max = vector(5, 3, 7);
+	alert(&quot;The top right corner of the box is located at&quot;, round(b.max.x, 0)+&quot;, &quot;+round(b.max.y, 0)+&quot;, &quot;+round(b.max.z, 0));
+}
+</code></pre>
+<h5>min</h5>
+<p>Represents the minimum coordinates (bottom left corner) of the box.</p>
+<p>vector aabb::min const;</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	aabb b;
+	b.min = vector(1, 3, 5);
+	alert(&quot;The bottom left corner of the box is located at&quot;, round(b.min.x, 0)+&quot;, &quot;+round(b.min.y, 0)+&quot;, &quot;+round(b.min.z, 0));
+}
+</code></pre>
+<h5>volume</h5>
+<p>A read-only property representing the volume of the box, calculated based on min and max.</p>
+<p>Note that &quot;volume&quot; here refers to total number of points, and is defined as extent.x * extent.y * extent.z.</p>
+<p>float aabb::volume const;</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	aabb b;
+	b.min = vector(1, 2, 3);
+	b.max = vector(2, 4, 6);
+	alert(&quot;The volume of the box is&quot;, b.volume); // 6.
+}
+</code></pre>
+<h3>complex</h3>
+<p>A class representing a complex number, composed of a real part <code>r</code> and an imaginary part <code>i</code>.</p>
+<ol>
+<li><p>complex();</p>
+</li>
+<li><p>complex(const complex&amp;in other);</p>
+</li>
+<li><p>complex(float r, float i = 0.0);</p>
+</li>
+</ol>
+<h4>Arguments (3):</h4>
+<ul>
+<li><p>float r: The real part of the complex number.</p>
+</li>
+<li><p>float i = 0.0: The imaginary part of the complex number. Defaults to 0 if not specified.</p>
+</li>
+</ul>
+<h4>Remarks:</h4>
+<p>The complex class supports basic arithmetic operations (add, subtract, multiply, divide) and can be compared for equality. It also provides access to magnitude (<code>abs()</code>), and utilities for working with real/imaginary order via <code>ri</code> and <code>ir</code> properties.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	complex a(2, 3); // 2 + 3i
+	complex b(1, -1); // 1 - i
+	complex c = a + b; // (2+1, 3-1) = (3, 2)
+	alert(&quot;result&quot;, &quot;real: &quot; + c.r + &quot;, imag: &quot; + c.i);
+}
+</code></pre>
+<h4>Functions</h4>
+<h5>abs</h5>
+<p>Returns the absolute value (magnitude) of the complex number.</p>
+<p>float complex::abs() const;</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	complex c(3, 4);
+	alert(&quot;Magnitude =&quot;, c.abs());
+}
+</code></pre>
+<h4>Operators</h4>
+<h5>opAdd</h5>
+<p>Adds two complex numbers and returns the result.</p>
+<p>complex complex::opAdd(const complex&amp;in other) const;</p>
+<h6>Arguments:</h6>
+<ul>
+<li>const complex&amp;in other: the complex number to add.</li>
+</ul>
+<h6>Returns:</h6>
+<p>complex: a new complex object containing the value of the addition.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">// Helper function to print a complex number.
+string to_string(const complex&amp;in c) {
+	return &quot;(&quot; + c.r + &quot;, &quot; + c.i + &quot;)&quot;;
+}
+void main() {
+	complex a(1, 2);
+	complex b(3, 4);
+	complex c = a + b;
+	alert(&quot;a + b =&quot;, to_string(c));
+}
+</code></pre>
+<h5>opAddAssign</h5>
+<p>Adds another complex number to this one.</p>
+<p>complex&amp; complex::opAddAssign(const complex&amp;in other);</p>
+<h6>Arguments:</h6>
+<ul>
+<li>const complex&amp;in other: the complex number to add.</li>
+</ul>
+<h6>Returns:</h6>
+<p>complex&amp;: a reference to the complex number being operated on.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">// Helper function to print a complex number.
+string to_string(const complex&amp;in c) {
+	return &quot;(&quot; + c.r + &quot;, &quot; + c.i + &quot;)&quot;;
+}
+void main() {
+	complex a(1, 2);
+	complex b(3, 4);
+	a += b;
+	alert(&quot;a + b =&quot;, to_string(a));
+}
+</code></pre>
+<h5>opDiv</h5>
+<p>Divides this complex number by another and returns the result.</p>
+<p>complex complex::opDiv(const complex&amp;in other) const;</p>
+<h6>Arguments:</h6>
+<ul>
+<li>const complex&amp;in other: the complex number to divide by.</li>
+</ul>
+<h6>Returns:</h6>
+<p>complex: a new complex object containing the value of the division.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">// Helper function to print a complex number.
+string to_string(const complex&amp;in c) {
+	return &quot;(&quot; + c.r + &quot;, &quot; + c.i + &quot;)&quot;;
+}
+void main() {
+	complex a(1, 2);
+	complex b(3, 4);
+	complex c = a / b;
+	alert(&quot;a / b =&quot;, to_string(c));
+}
+</code></pre>
+<h5>opDivAssign</h5>
+<p>Divides this complex number by another.</p>
+<p>complex&amp; complex::opDivAssign(const complex&amp;in other);</p>
+<h6>Arguments:</h6>
+<ul>
+<li>const complex&amp;in other: the complex number to divide by.</li>
+</ul>
+<h6>Returns:</h6>
+<p>complex&amp;: a reference to the complex number being operated on.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">// Helper function to print a complex number.
+string to_string(const complex&amp;in c) {
+	return &quot;(&quot; + c.r + &quot;, &quot; + c.i + &quot;)&quot;;
+}
+void main() {
+	complex a(1, 2);
+	complex b(3, 4);
+	a /= b;
+	alert(&quot;a / b =&quot;, to_string(a));
+}
+</code></pre>
+<h5>opEquals</h5>
+<p>Checks if two complex numbers are equal.</p>
+<p>bool complex::opEquals(const complex&amp;in other) const;</p>
+<h6>Arguments:</h6>
+<ul>
+<li>const complex&amp;in other: the complex number to compare to.</li>
+</ul>
+<h6>Returns:</h6>
+<p>bool: true if the two complex numbers are equal, false otherwise.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	complex a(1, 2);
+	complex b(1, 2);
+	alert(&quot;a equals b?&quot;, a == b);
+}
+</code></pre>
+<h5>opMul</h5>
+<p>Multiplies two complex numbers and returns the result.</p>
+<p>complex complex::opMul(const complex&amp;in other) const;</p>
+<h6>Arguments:</h6>
+<ul>
+<li>const complex&amp;in other: the complex number to multiply with.</li>
+</ul>
+<h6>Returns:</h6>
+<p>complex: a new complex object containing the value of the multiplication.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">// Helper function to print a complex number.
+string to_string(const complex&amp;in c) {
+	return &quot;(&quot; + c.r + &quot;, &quot; + c.i + &quot;)&quot;;
+}
+void main() {
+	complex a(1, 2);
+	complex b(3, 4);
+	complex c = a * b;
+	alert(&quot;a * b =&quot;, to_string(c));
+}
+</code></pre>
+<h5>opMulAssign</h5>
+<p>Multiplies this complex number by another.</p>
+<p>complex&amp; complex::opMulAssign(const complex&amp;in other);</p>
+<h6>Arguments:</h6>
+<ul>
+<li>const complex&amp;in other: the complex number to multiply with.</li>
+</ul>
+<h6>Returns:</h6>
+<p>complex&amp;: a reference to the complex number being operated on.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">// Helper function to print a complex number.
+string to_string(const complex&amp;in c) {
+	return &quot;(&quot; + c.r + &quot;, &quot; + c.i + &quot;)&quot;;
+}
+void main() {
+	complex a(1, 2);
+	complex b(3, 4);
+	a *= b;
+	alert(&quot;a * b =&quot;, to_string(a));
+}
+</code></pre>
+<h5>opSub</h5>
+<p>Subtracts a complex number from this one and returns the result.</p>
+<p>complex complex::opSub(const complex&amp;in other) const;</p>
+<h6>Arguments:</h6>
+<ul>
+<li>const complex&amp;in other: the complex number to subtract.</li>
+</ul>
+<h6>Returns:</h6>
+<p>complex: a new complex object containing the value of the subtraction.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">// Helper function to print a complex number.
+string to_string(const complex&amp;in c) {
+	return &quot;(&quot; + c.r + &quot;, &quot; + c.i + &quot;)&quot;;
+}
+void main() {
+	complex a(5, 6);
+	complex b(2, 3);
+	complex c = a - b;
+	alert(&quot;a - b =&quot;, to_string(c));
+}
+</code></pre>
+<h5>opSubAssign</h5>
+<p>Subtracts another complex number from this one.</p>
+<p>complex&amp; complex::opSubAssign(const complex&amp;in other);</p>
+<h6>Arguments:</h6>
+<ul>
+<li>const complex&amp;in other: the complex number to subtract.</li>
+</ul>
+<h6>Returns:</h6>
+<p>complex&amp;: a reference to the complex number being operated on.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">// Helper function to print a complex number.
+string to_string(const complex&amp;in c) {
+	return &quot;(&quot; + c.r + &quot;, &quot; + c.i + &quot;)&quot;;
+}
+void main() {
+	complex a(5, 6);
+	complex b(2, 3);
+	a -= b;
+	alert(&quot;a - b =&quot;, to_string(a));
+}
+</code></pre>
+<h4>Properties</h4>
+<h5>i</h5>
+<p>Represents the imaginary component of the complex number.</p>
+<p>float complex::i;</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	complex c(0, 1);
+	alert(&quot;The imaginary part is&quot;, c.i);
+}
+</code></pre>
+<h5>ir</h5>
+<p>Accesses the complex number in imaginary-real order.</p>
+<p>complex complex::ir [property];</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">// Helper function to print a complex number.
+string to_string(const complex&amp;in c) {
+	return &quot;(&quot; + c.r + &quot;, &quot; + c.i + &quot;)&quot;;
+}
+void main() {
+	complex c(1, 2);
+	alert(&quot;Imaginary-Real =&quot;, to_string(c.ir));
+}
+</code></pre>
+<h5>ri</h5>
+<p>Accesses the complex number in real-imaginary order.</p>
+<p>complex complex::ri;</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">// Helper function to print a complex number.
+string to_string(const complex&amp;in c) {
+	return &quot;(&quot; + c.r + &quot;, &quot; + c.i + &quot;)&quot;;
+}
+void main() {
+	complex c(1, 2);
+	alert(&quot;Real-Imaginary =&quot;, to_string(c.ri));
+}
+</code></pre>
+<h3>vector</h3>
+<p>A class containing x, y and z coordinates, usually used to represent a 3d point in space.</p>
+<ol>
+<li><p>vector();</p>
+</li>
+<li><p>vector(const vector&amp; in vec);</p>
+</li>
+<li><p>vector(float x, float y = 0.0, float z = 0.0);</p>
+</li>
+</ol>
+<h4>Arguments (3):</h4>
+<ul>
+<li><p>float x: The initial x point or coordinate this vector represents.</p>
+</li>
+<li><p>float y = 0.0: The initial y point or coordinate this vector represents.</p>
+</li>
+<li><p>float z = 0.0: The initial z point or coordinate this vector represents, defaulted to 0 because it may not be needed in some 2d applications.</p>
+</li>
+</ul>
+<h4>Remarks:</h4>
+<p>An advantage with vectors is that they contain basic addition and scaling operators.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	vector v1(5, 5, 5);
+	vector v2(10, 10, 0);
+	vector v3 = v1 + v2;
+	alert(&quot;example&quot;, &quot;the new vector is &quot;+v3.x + &quot;, &quot; + v3.y + &quot;, &quot; + v3.z); // will show that the vector is 15, 15, 5.
+}
+</code></pre>
+<h4>Methods</h4>
+<h5>cross</h5>
+<p>Returns the cross product of two vectors.</p>
+<p>vector vector::cross(const vector&amp;in other);</p>
+<h6>Arguments:</h6>
+<ul>
+<li>other: The second vector to calculate from.</li>
+</ul>
+<h6>Remarks</h6>
+<p>The cross product provides a third vector which is Perpendicular to (at right-angles with) the first two vectors. This is useful for working out relative directions (such as forwards, right, up) based on the world's orientation.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector v1(0, 1, 0); // Forwards
+	vector v2(0, 0, 1); // Up
+	vector v3=v1.cross(v2); // right
+	alert(&quot;Cross&quot;, v3.x+&quot;, &quot;+v3.y+&quot;, &quot;+v3.z);
+}
+</code></pre>
+<h5>dot</h5>
+<p>Returns the dot product of two vectors.</p>
+<p>float vector::dot(const vector&amp;in other);</p>
+<h6>Arguments:</h6>
+<ul>
+<li>other: The vector to sum.</li>
+</ul>
+<h6>Remarks</h6>
+<p>The dot product is a measure of how much two vectors point in the same direction. This is often used in physics for checking if an object is moving into or away from a surface, measuring forces, or calculating angles.</p>
+<ul>
+<li><p>Returns a positive value if both vectors point roughly in the same direction.</p>
+</li>
+<li><p>Returns zero if the vectors are perpendicular (at right angles, not pointing the same way at all).</p>
+</li>
+<li><p>Returns a negative value if the vectors point in opposite directions.</p>
+</li>
+</ul>
+<p>The dot product is calculated as (ax * bx) + (ay * by) + (az * bz).</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector v1(1, 2, 3);
+	vector v2(4, 5, 6);
+	alert(&quot;Dot&quot;, v2.dot(v1)); // (1 * 4) + (2 * 5) + (3 * 6) = 32.
+}
+</code></pre>
+<h5>length</h5>
+<p>Retrieves the Euclidean length of the vector.</p>
+<p>float vector::length();</p>
+<h6>Arguments:</h6>
+<p>None.</p>
+<h6>Remarks</h6>
+<p>It is important to emphasize this function returns the vector's Euclidian length (also known as its magnitude). This is calculated as sqrt((x * x) + (y * y) + (z * z)), which gives the distance from the origin (0, 0, 0) to the point represented by the vector.</p>
+<p>While this may sound abstract at first, it's extremely useful in many common scenarios. Some examples are:</p>
+<ul>
+<li><p>Measuring distance: Use the length to find out how far a vector reaches from the origin. The vector (3, 4, 0) has a length of 5.0, meaning it's 5 units away in space.</p>
+</li>
+<li><p>Calculating speed: If a vector represents velocity, the length gives you the speed (how fast something is moving), while the vector's direction shows where it's going.</p>
+</li>
+<li><p>Collision detection: To determine how close two points are, subtract one position from another to get a direction vector, then use the length to measure the distance.</p>
+</li>
+</ul>
+<p>If you are looking for the total size (I.E. number of units, volume etc), you will manually need to calculate this by using x * y * z.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector v1(3, 4, 0);
+	alert(&quot;Length&quot;, v1.length());
+}
+</code></pre>
+<h5>length_square</h5>
+<p>Retrieves the square length of the vector.</p>
+<p>float vector::length_square();</p>
+<h6>Arguments:</h6>
+<p>None.</p>
+<h6>Remarks</h6>
+<p>This is similar to length except it does not perform the square root calculation.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector v1(3, 4, 0);
+	alert(&quot;Length&quot;, v1.length_square());
+}
+</code></pre>
+<h5>normalize</h5>
+<p>Normalizes the vector so that its Euclidian length is 1.</p>
+<p>vector&amp; vector::normalize();</p>
+<h6>Arguments:</h6>
+<p>None.</p>
+<h6>Remarks</h6>
+<p>Vector normalization is useful when you need to find out the direction something is pointing rather than where it goes. This is especially useful in 3D or physics-based games, where movement and aiming often happen in arbitrary directions rather than along fixed axes.</p>
+<p>Warning: Calling normalize() on a zero vector (0, 0, 0) will return a vector whose values are NAN due to division by zero. Be sure to check the vector's length before normalizing.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector v1(3, 4, 0);
+	v1.normalize();
+	alert(&quot;Vector&quot;, &quot;(&quot; + v1.x + &quot;, &quot; + v1.y + &quot;, &quot; + v1.z + &quot;)&quot;);
+}
+</code></pre>
+<h5>set</h5>
+<p>Set new values on a vector.</p>
+<p>void vector::set(float x, float y, float z);</p>
+<h6>Arguments:</h6>
+<ul>
+<li><p>float x: The new x point or coordinate this vector represents.</p>
+</li>
+<li><p>float y: The new y point or coordinate this vector represents.</p>
+</li>
+<li><p>float z: The new z point or coordinate this vector represents.</p>
+</li>
+</ul>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector v1(5, 5, 5);
+	v1.set(10, 12, 14);
+	alert(&quot;example&quot;, &quot;the new vector is &quot;+v1.x + &quot;, &quot; + v1.y + &quot;, &quot; + v1.z); // will show that the vector is 10, 12, 14.
+}
+</code></pre>
+<h5>setToZero</h5>
+<p>Reset the vector to 0, 0, 0.</p>
+<p>void vector::setToZero();</p>
+<h6>Arguments:</h6>
+<p>None.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector v1(5, 5, 5);
+	v1.setToZero();
+	alert(&quot;example&quot;, &quot;the new vector is &quot;+v1.x + &quot;, &quot; + v1.y + &quot;, &quot; + v1.z); // will show that the vector is 0, 0, 0.
+}
+</code></pre>
+<h4>Operators</h4>
+<h5>opAdd</h5>
+<p>Overloads the + operator, allowing you to add a vector to another.</p>
+<p>vector&amp; vector::opAdd(const vector &amp;in other);</p>
+<h6>Arguments:</h6>
+<ul>
+<li>const vector&amp;in other: the vector to add.</li>
+</ul>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector v1(2, 3, 5);
+	vector v2(5, 4, 2);
+	vector v3 = v1 + v2;
+	alert(&quot;The third vector =&quot;, &quot;(&quot; + v3.x + &quot;, &quot; + v3.y + &quot;, &quot; + v3.z + &quot;)&quot;);
+}
+</code></pre>
+<h5>opAddAssign</h5>
+<p>Overloads the += operator, allowing you to add a vector to another, already existing one.</p>
+<p>vector&amp; vector::opAddAssign(const vector &amp;in other);</p>
+<h6>Arguments:</h6>
+<ul>
+<li>const vector&amp;in other: the vector to add.</li>
+</ul>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector v1(2, 3, 5);
+	vector v2(5, 4, 2);
+	v1 += v2;
+	alert(&quot;The first vector =&quot;, &quot;(&quot; + v1.x + &quot;, &quot; + v1.y + &quot;, &quot; + v1.z + &quot;)&quot;);
+}
+</code></pre>
+<h5>opAssign</h5>
+<p>Overloads the = operator, allowing you to assign a vector to another, already existing one.</p>
+<p>vector&amp; vector::opAssign(const vector &amp;in other);</p>
+<h6>Arguments:</h6>
+<ul>
+<li>const vector&amp;in other: the vector to assign.</li>
+</ul>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector v1;
+	vector v2(1.2, 2.3, 9.3);
+	v1 = v2;
+	alert(&quot;The first vector =&quot;, &quot;(&quot; + round(v1.x, 2) + &quot;, &quot; + round(v1.y, 2) + &quot;, &quot; + round(v1.z, 2) + &quot;)&quot;);
+}
+</code></pre>
+<h5>opDiv</h5>
+<p>Overloads the / operator, allowing you to divide two vectors, or divide one vector by a scalar.</p>
+<p>vector&amp; vector::opDiv(const vector &amp;in other);</p>
+<p>vector&amp; vector::opDiv(float scalar);</p>
+<h6>Arguments (1):</h6>
+<ul>
+<li>const vector&amp;in other: the vector to divide by.</li>
+</ul>
+<h6>Arguments (2):</h6>
+<ul>
+<li>float scalar: The scalar to divide by.</li>
+</ul>
+<h6>Remarks</h6>
+<p>Dividing two vectors will, as you might imagine, divide each axis independently. On the other hand, dividing by a scalar will divide all axes by that scalar.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector v1(3, 12, 24);
+	vector v2=v1/3;
+	alert(&quot;The second vector =&quot;, &quot;(&quot; + v2.x + &quot;, &quot; + v2.y + &quot;, &quot; + v2.z + &quot;)&quot;);
+}
+</code></pre>
+<h5>opDivAssign</h5>
+<p>Overloads the /= operator, allowing you to divide one vector by a scalar.</p>
+<p>vector&amp; vector::opDivAssign(float scalar);</p>
+<h6>Arguments:</h6>
+<ul>
+<li>float scalar: The scalar to divide by.</li>
+</ul>
+<h6>Remarks</h6>
+<p>Dividing by a scalar will divide all axes by that scalar.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector v1(3, 12, 16);
+	v1 /= 3;
+	alert(&quot;The first vector =&quot;, &quot;(&quot; + v1.x + &quot;, &quot; + v1.y + &quot;, &quot; + v1.z + &quot;)&quot;);
+}
+</code></pre>
+<h5>opEquals</h5>
+<p>Overloads the == operator, checking if two vectors are equal.</p>
+<p>bool vector::opEquals(const vector &amp;in other);</p>
+<h6>Arguments:</h6>
+<ul>
+<li>const vector&amp;in other: the vector to compare.</li>
+</ul>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector v1(2, 3, 5);
+	vector v2(5, 4, 2);
+	if(v1 != v2)
+	alert(&quot;Compared&quot;, &quot;Vectors are not equal.&quot;);
+}
+</code></pre>
+<h5>opImplConv</h5>
+<p>Allows the vector to be turned into a string.</p>
+<p>string vector::opImplConv() const;</p>
+<h6>Remarks</h6>
+<p>Note this currently does not trim redundant decimal places from the output.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector v(2, 3, 5);
+	alert(&quot;Vector&quot;, v);
+}
+</code></pre>
+<h5>opIndex</h5>
+<p>Overloads the [] operator, allowing you to access the axes via their indexes.</p>
+<p>bool vector::opIndex(int index);</p>
+<h6>Arguments:</h6>
+<ul>
+<li>int index: the index of the axis to query.</li>
+</ul>
+<h6>Remarks</h6>
+<p>The axis index is represent by a number: x = 0, y = 1, z = 2.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector v(2, 3, 5);
+	alert(&quot;Vector&quot;, v[0]+&quot;, &quot;+v[1]+&quot;, &quot;+v[2]);
+}
+</code></pre>
+<h5>opMul</h5>
+<p>Overloads the * operator, allowing you to multiply two vectors, or multiply one vector by a scalar.</p>
+<p>vector&amp; vector::opMul(const vector &amp;in other);</p>
+<p>vector&amp; vector::opMul(float scalar);</p>
+<h6>Arguments (1):</h6>
+<ul>
+<li>const vector&amp;in other: the vector to multiply.</li>
+</ul>
+<h6>Arguments (2):</h6>
+<ul>
+<li>float scalar: The scalar to multiply by.</li>
+</ul>
+<h6>Remarks</h6>
+<p>Multiplying two vectors will, as you might imagine, multiply each axis independently. On the other hand, multiplying by a scalar will multiply all axes by that scalar.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector v1(1, 4, 8);
+	vector v2=v1*3;
+	alert(&quot;The second vector =&quot;, &quot;(&quot; + v2.x + &quot;, &quot; + v2.y + &quot;, &quot; + v2.z + &quot;)&quot;);
+}
+</code></pre>
+<h5>opMulAssign</h5>
+<p>Overloads the *= operator, allowing you to multiply one vector by a scalar.</p>
+<p>vector&amp; vector::opMulAssign(float scalar);</p>
+<h6>Arguments:</h6>
+<ul>
+<li>float scalar: The scalar to multiply by.</li>
+</ul>
+<h6>Remarks</h6>
+<p>Multiplying by a scalar will multiply all axes by that scalar.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector v1(1, 4, 8);
+	v1*=3;
+	alert(&quot;The first vector =&quot;, &quot;(&quot; + v1.x + &quot;, &quot; + v1.y + &quot;, &quot; + v1.z + &quot;)&quot;);
+}
+</code></pre>
+<h5>opSub</h5>
+<p>Overloads the - operator, allowing you to subtract a vector from another.</p>
+<p>vector&amp; vector::opSub(const vector &amp;in other);</p>
+<h6>Arguments:</h6>
+<ul>
+<li>const vector&amp;in other: the vector to subtract.</li>
+</ul>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector v1(12, 10, 8);
+	vector v2(5, 3, 1);
+	vector v3 = v1 - v2;
+	alert(&quot;The third vector =&quot;, &quot;(&quot; + v3.x + &quot;, &quot; + v3.y + &quot;, &quot; + v3.z + &quot;)&quot;);
+}
+</code></pre>
+<h5>opSubAssign</h5>
+<p>Overloads the -= operator, allowing you to subtract a vector from another.</p>
+<p>vector&amp; vector::opSubAssign(const vector &amp;in other);</p>
+<h6>Arguments:</h6>
+<ul>
+<li>const vector&amp;in other: the vector to subtract.</li>
+</ul>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector v1(12, 10, 8);
+	vector v2(5, 3, 1);
+	v1 -= v2;
+	alert(&quot;The first vector =&quot;, &quot;(&quot; + v1.x + &quot;, &quot; + v1.y + &quot;, &quot; + v1.z + &quot;)&quot;);
+}
+</code></pre>
+<h4>Properties</h4>
+<h5>is_finite</h5>
+<p>Checks if a vector is considered finite (I.E. it has finite components).</p>
+<p>bool vector::is_finite const;</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector v(5, 4, 8);
+	alert(&quot;Is finite?&quot;, v.is_finite);
+}
+</code></pre>
+<h5>is_unit</h5>
+<p>Checks if a vector has a length of 1 (I.E. the vector is normalised).</p>
+<p>bool vector::is_unit const;</p>
+<h6>Remarks</h6>
+<p>This method is more accurate than checking each axis for 0 directly, as it takes into account the inaccuracies that can be caused by floating point arithmetic.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector v(5, 4, 8);
+	v.normalize();
+	alert(&quot;Is unit?&quot;, v.is_unit);
+}
+</code></pre>
+<h5>is_zero</h5>
+<p>Checks if a vector is 0.</p>
+<p>bool vector::is_zero const;</p>
+<h6>Remarks</h6>
+<p>This method is more accurate than checking each axis for 0 directly, as it takes into account the inaccuracies that can be caused by floating point arithmetic.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector v(0, 0, 0);
+	alert(&quot;Is zero?&quot;, v.is_zero);
+}
+</code></pre>
+<h5>max_axis</h5>
+<p>Returns the index of the axis which contains the maximum value.</p>
+<p>int vector::max_axis const;</p>
+<h6>Remarks</h6>
+<p>The axis index is represent by a number: x = 0, y = 1, z = 2.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector v(5, 7, 4);
+	alert(&quot;maximum axis&quot;, v.max_axis);
+}
+</code></pre>
+<h5>max_value</h5>
+<p>Returns the maximum value of the vector.</p>
+<p>float vector::max_value const;</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector v(5, 7, 4);
+	alert(&quot;maximum value&quot;, v.max_value);
+}
+</code></pre>
+<h5>min_axis</h5>
+<p>Returns the index of the axis which contains the minimum value.</p>
+<p>int vector::min_axis const;</p>
+<h6>Remarks</h6>
+<p>The axis index is represent by a number: x = 0, y = 1, z = 2.</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector v(5, 7, 4);
+	alert(&quot;Minimum axis&quot;, v.min_axis);
+}
+</code></pre>
+<h5>min_value</h5>
+<p>Returns the minimum value of the vector.</p>
+<p>float vector::min_value const;</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector v(5, 7, 4);
+	alert(&quot;Minimum value&quot;, v.min_value);
+}
+</code></pre>
+<h5>x</h5>
+<p>Represents the x coordinate of the vector.</p>
+<p>float vector::x const;</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector v(2.9);
+	alert(&quot;The x value of the vector is&quot;, round(v.x, 2));
+}
+</code></pre>
+<h5>y</h5>
+<p>Represents the y coordinate of the vector.</p>
+<p>float vector::y const;</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector v(2.9, 19.2);
+	alert(&quot;The y value of the vector is&quot;, round(v.y, 2));
+}
+</code></pre>
+<h5>z</h5>
+<p>Represents the z coordinate of the vector.</p>
+<p>float vector::z const;</p>
+<h6>Example:</h6>
+<pre><code class="language-NVGT">void main() {
+	vector v(2.9, 19.2, 4.1);
+	alert(&quot;The z value of the vector is&quot;, round(v.z, 2));
+}
+</code></pre>
+<h2>Functions</h2>
+<h3>abs</h3>
+<p>Returns the absolute value of a value.</p>
+<p>double abs(double x);</p>
+<h4>Arguments:</h4>
+<ul>
+<li>double x: The value whose absolute value is to be calculated.</li>
+</ul>
+<h4>Returns:</h4>
+<p>double: the absolute value of the given value.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	alert(&quot;Example&quot;, &quot;The absolute value of -5 is &quot; + abs(-5));
+}
+</code></pre>
+<h3>acos</h3>
+<p>Returns the arc cosine of a value in radians.</p>
+<p>double acos(double x);</p>
+<h4>Arguments:</h4>
+<ul>
+<li>double x: The value whose arc cosine is to be calculated.</li>
+</ul>
+<h4>Returns:</h4>
+<p>double: the arc cosine of the given value.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+    alert(&quot;Example&quot;, &quot;The arc cosine of 0.5 is &quot; + acos(0.5) + &quot; radians&quot;);
+}
+</code></pre>
+<h3>asin</h3>
+<p>Returns the arc sine of a value in radians.</p>
+<p>double asin(double x);</p>
+<h4>Arguments:</h4>
+<ul>
+<li>double x: The value whose arc sine is to be calculated.</li>
+</ul>
+<h4>Returns:</h4>
+<p>double: the arc sine of the given value.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+    alert(&quot;Example&quot;, &quot;The arc sine of 0.5 is &quot; + asin(0.5) + &quot; radians&quot;);
+}
+</code></pre>
+<h3>atan</h3>
+<p>Returns the arc tangent of a value in radians.</p>
+<p>double atan(double x);</p>
+<h4>Arguments:</h4>
+<ul>
+<li>double x: The value whose arc tangent is to be calculated.</li>
+</ul>
+<h4>Returns:</h4>
+<p>double: the arc tangent of the given value.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+    alert(&quot;Example&quot;, &quot;The arc tangent of 1 is &quot; + atan(1) + &quot; radians&quot;);
+}
+</code></pre>
+<h3>atan2</h3>
+<p>Returns the arc tangent of y/x, where y and x are the coordinates of a point.</p>
+<p>double atan2(double y, double x);</p>
+<h4>Arguments:</h4>
+<ul>
+<li><p>double y: The ordinate coordinate.</p>
+</li>
+<li><p>double x: The abscissa coordinate.</p>
+</li>
+</ul>
+<h4>Returns:</h4>
+<p>double: the arc tangent of y/x.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+    alert(&quot;Example&quot;, &quot;The arc tangent of (1, 2) is &quot; + atan2(1, 2) + &quot; radians&quot;);
+}
+</code></pre>
+<h3>ceil</h3>
+<p>Returns the smallest integer greater than or equal to a value.</p>
+<p>double ceil(double x);</p>
+<h4>Arguments:</h4>
+<ul>
+<li>double x: The value whose ceiling is to be calculated.</li>
+</ul>
+<h4>Returns:</h4>
+<p>double: the smallest integer greater than or equal to x.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	alert(&quot;Example&quot;, &quot;The ceiling of 3.14 is &quot; + ceil(3.14));
+}
+</code></pre>
+<h3>cos</h3>
+<p>Returns the cosine of an angle given in radians.</p>
+<p>double cos(double x);</p>
+<h4>Arguments:</h4>
+<ul>
+<li>double x: The angle (in radians) to get the cosine of.</li>
+</ul>
+<h4>Returns:</h4>
+<p>double: the cosine of the angle.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	alert(&quot;Example&quot;, &quot;The cosine of 45 is &quot; + cos(45 * 3.14159 / 180) + &quot; radians&quot;);
+}
+</code></pre>
+<h3>cosh</h3>
+<p>Returns the hyperbolic cosine of a value.</p>
+<p>double cosh(double x);</p>
+<h4>Arguments:</h4>
+<ul>
+<li>double x: The value whose hyperbolic cosine is to be calculated.</li>
+</ul>
+<h4>Returns:</h4>
+<p>double: the hyperbolic cosine of the given value.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+    alert(&quot;Example&quot;, &quot;The hyperbolic cosine of 2 is &quot; + cosh(2));
+}
+</code></pre>
+<h3>floor</h3>
+<p>Returns the largest integer less than or equal to a value.</p>
+<p>double floor(double x);</p>
+<h4>Arguments:</h4>
+<ul>
+<li>double x: The value whose floor is to be calculated.</li>
+</ul>
+<h4>Returns:</h4>
+<p>double: the largest integer less than or equal to x.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	alert(&quot;Example&quot;, &quot;The floor of 3.14 is &quot; + floor(3.14));
+}
+</code></pre>
+<h3>fraction</h3>
+<p>Returns the fractional part of a value.</p>
+<p>double fraction(double x);</p>
+<h4>Arguments:</h4>
+<ul>
+<li>double x: The value whose fractional part is to be extracted.</li>
+</ul>
+<h4>Returns:</h4>
+<p>double: the fractional part of the given value.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	alert(&quot;Example&quot;, &quot;The fractional part of 3.75 is &quot; + fraction(3.75));
+}
+</code></pre>
+<h3>log</h3>
+<p>Returns the natural logarithm (base e) of a value.</p>
+<p>double log(double x);</p>
+<h4>Arguments:</h4>
+<ul>
+<li>double x: The value whose natural logarithm is to be calculated.</li>
+</ul>
+<h4>Returns:</h4>
+<p>double: the natural logarithm of the given value.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+    alert(&quot;Example&quot;, &quot;The natural logarithm of 10 is &quot; + log(10));
+}
+</code></pre>
+<h3>log10</h3>
+<p>Returns the base 10 logarithm of a value.</p>
+<p>double log10(double x);</p>
+<h4>Arguments:</h4>
+<ul>
+<li>double x: The value whose base 10 logarithm is to be calculated.</li>
+</ul>
+<h4>Returns:</h4>
+<p>double: the base 10 logarithm of the given value.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+    alert(&quot;Example&quot;, &quot;The base 10 logarithm of 100 is &quot; + log10(100));
+}
+</code></pre>
+<h3>pow</h3>
+<p>Returns x raised to the power of y.</p>
+<p>double pow(double x, double y);</p>
+<h4>Arguments:</h4>
+<ul>
+<li><p>double x: The base.</p>
+</li>
+<li><p>double y: The exponent.</p>
+</li>
+</ul>
+<h4>Returns:</h4>
+<p>double: x raised to the power of y.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+    alert(&quot;Example&quot;, &quot;2 raised to the power of 3 is &quot; + pow(2, 3));
+}
+</code></pre>
+<h3>round</h3>
+<p>Returns the value of a number rounded to the nearest integer.</p>
+<p>double round(double n, int p);</p>
+<h4>Arguments:</h4>
+<ul>
+<li><p>double n: The number to be rounded.</p>
+</li>
+<li><p>int p: The number of decimal places to round to.</p>
+</li>
+</ul>
+<h4>Returns:</h4>
+<p>double: The value of the number rounded to the nearest integer.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	alert(&quot;Example&quot;, &quot;Rounding 3.14159 to 2 decimal places gives &quot; + round(3.14159, 2));
+}
+</code></pre>
+<h3>sin</h3>
+<p>Returns the sine of an angle given in radians.</p>
+<p>double sin(double x);</p>
+<h4>Arguments:</h4>
+<ul>
+<li>double x: The angle (in radians) to get the sine of.</li>
+</ul>
+<h4>Returns:</h4>
+<p>double: the sine of the angle.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	alert(&quot;Example&quot;, &quot;The sine of 45 is &quot; + sin(45 * 3.14159 / 180) + &quot; radians&quot;);
+}
+</code></pre>
+<h3>sinh</h3>
+<p>Returns the hyperbolic sine of a value.</p>
+<p>double sinh(double x);</p>
+<h4>Arguments:</h4>
+<ul>
+<li>double x: The value whose hyperbolic sine is to be calculated.</li>
+</ul>
+<h4>Returns:</h4>
+<p>double: the hyperbolic sine of the given value.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+    alert(&quot;Example&quot;, &quot;The hyperbolic sine of 2 is &quot; + sinh(2));
+}
+</code></pre>
+<h3>sqrt</h3>
+<p>Returns the square root of a value.</p>
+<p>double sqrt(double x);</p>
+<h4>Arguments:</h4>
+<ul>
+<li>double x: The value whose square root is to be calculated.</li>
+</ul>
+<h4>Returns:</h4>
+<p>double: the square root of the given value.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	alert(&quot;Example&quot;, &quot;The square root of 16 is &quot; + sqrt(16));
+}
+</code></pre>
+<h3>tan</h3>
+<p>Returns the tangent of an angle given in radians.</p>
+<p>double tan(double x);</p>
+<h4>Arguments:</h4>
+<ul>
+<li>double x: The angle (in radians) to get the tangent of.</li>
+</ul>
+<h4>Returns:</h4>
+<p>double: the tangent of the angle.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	alert(&quot;Example&quot;, &quot;The tangent of 45 is &quot; + tan(45 * 3.14159 / 180) + &quot; radians&quot;);
+}
+</code></pre>
+<h3>tanh</h3>
+<p>Returns the hyperbolic tangent of a value.</p>
+<p>double tanh(double x);</p>
+<h4>Arguments:</h4>
+<ul>
+<li>double x: The value whose hyperbolic tangent is to be calculated.</li>
+</ul>
+<h4>Returns:</h4>
+<p>double: the hyperbolic tangent of the given value.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+    alert(&quot;Example&quot;, &quot;The hyperbolic tangent of 2 is &quot; + tanh(2));
+}
+</code></pre>
+<h3>tinyexpr</h3>
+<p>Evaluate a mathematical expression using the tinyexpr library.</p>
+<p>double tinyexpr(const string&amp;in expression);</p>
+<h4>Arguments:</h4>
+<ul>
+<li>const string&amp;in expression: the expression to evaluate.</li>
+</ul>
+<h4>Returns:</h4>
+<p>double: the result of the expression.</p>
+<h4>Example:</h4>
+<pre><code class="language-NVGT">void main() {
+	string expression = input_box(&quot;Expression&quot;, &quot;Enter expression to evaluate&quot;);
+	if (expression.is_empty()) exit();
+	alert(&quot;Result&quot;, expression + &quot;= &quot; + tinyexpr(expression));
+}
+</code></pre>
+
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Statistic Management (stat_set.nvgt)</title>
+</head>
+<body>
+<h1>Statistic Management (stat_set.nvgt)</h1>
+<h2>Classes</h2>
+<h3>stat_set</h3>
+<h4>Methods</h4>
+<h5>add</h5>
+<p>Adds a stat to the set.</p>
+<p><code>stat@ stat_set::add(const string&amp;in name, var@ value, const string&amp;in text = &quot;&quot;, stat_callback@ callback = null, dictionary@ user = null);</code></p>
+<h6>Arguments:</h6>
+<ul>
+<li>const string&amp;in name: the name of the stat to add.</li>
+<li>var@ value: the starting value for this stat.</li>
+<li>const string&amp;in text = &quot;&quot;: an optional text template to be used when getting the value of this stat. In this template, use %0 anywhere you want to output the raw value of the stat itself.</li>
+<li>stat_callback@ callback = null: an optional callback to call every time the value of this stat is requested. One of text or callback has to be provided in order for a stat to work correctly.</li>
+<li>dictionary@ user = null: Not touched by the stat_set itself, allows the linkage of any user values to a stat to help with display.</li>
+</ul>
+<h6>Returns:</h6>
+<p>stat@: a handle to the newly added stat object.</p>
+<h5>delete</h5>
+<p>Deletes a stat from the set.</p>
+<p><code>bool stat_set::delete(const string&amp;in name);</code></p>
+<h6>Arguments:</h6>
+<ul>
+<li>const string&amp;in name: the name of the stat to be deleted.</li>
+</ul>
+<h6>Returns:</h6>
+<p>bool: true if the stat was successfully located and deleted, false otherwise.</p>
+<h5>exists</h5>
+<p>Determine if a stat with the given name exists in the set.</p>
+<p><code>bool stat_set::exists(const string&amp;in stat_name) const;</code></p>
+<h6>Arguments:</h6>
+<ul>
+<li>const string&amp;in stat_name: name of the statt to check for.</li>
+</ul>
+<h6>Returns:</h6>
+<p>bool: true if a stat with the specified name exists in the <code>stat_set</code>, false otherwise.</p>
+<h5>reset</h5>
+<p>Clears all stats from the set.</p>
+<p><code>void stat_set::reset();</code></p>
+<h5>update</h5>
+<p>Updates a particular stat with a new value.</p>
+<p><code>void stat_set::update(const string&amp;in name, var@ value);</code></p>
+<h6>Arguments:</h6>
+<ul>
+<li>const string&amp;in name: the name of the stat to be updated.</li>
+<li>var@ value: the new value of the stat.</li>
+</ul>
+<h4>Operators</h4>
+<h5>opIndex</h5>
+<p>Allows for the easy access of stats with <code>[...]</code> syntax.</p>
+<p><code>stat@ stat_set::opIndex(const string&amp;in stat_name) const;</code></p>
+<h6>Arguments:</h6>
+<ul>
+<li>const string&amp;in stat_name: the name of the stat you want to access.</li>
+</ul>
+<h6>Returns:</h6>
+<p>stat@: a handle to a stat with the given name, or null if no stat could be found.</p>
+<h4>Properties</h4>
+<h5>size</h5>
+<p>Returns the number of stats in the set.</p>
+<p><code>int stat_set::size;</code></p>
+
+</body>
+</html>
